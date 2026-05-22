@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Forms</title>
+    <style>
+        body { font-family: Roboto, Arial, sans-serif; background-color: #f0ebf8; margin: 0; padding: 0; color: #202124; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .hidden { display: none !important; }
+        .navbar { width: 100%; height: 64px; background-color: #ffffff; border-bottom: 1px solid #dadce0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-sizing: border-box; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .nav-icon { width: 24px; height: 24px; fill: #673ab7; }
+        .nav-text { font-size: 22px; color: #5f6368; font-weight: 400; }
+        .admin-entry-btn { background-color: #673ab7; color: #ffffff; border: none; padding: 8px 24px; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3); }
+        .container { width: 100%; max-width: 770px; padding: 12px; box-sizing: border-box; margin-top: 12px; }
+        .g-card { background-color: #ffffff; border: 1px solid #dadce0; border-radius: 8px; padding: 24px; margin-bottom: 12px; box-sizing: border-box; position: relative; }
+        .g-card.header-accent { border-top: 10px solid #673ab7; }
+        .g-card.correct-card { border-left: 5px solid #2ecc71; background-color: #f3fbf7; }
+        .g-card.wrong-card { border-left: 5px solid #ea4335; background-color: #fdf6f6; }
+        .form-title { font-size: 32px; font-weight: 400; line-height: 40px; margin: 0 0 8px 0; }
+        .form-desc { font-size: 14px; color: #202124; }
+        .score-badge { position: absolute; top: 24px; right: 24px; background: #f1f3f4; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+        .section-heading { font-size: 16px; font-weight: 500; color: #202124; margin: 28px 0 16px 0; }
+        .forms-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+        .form-grid-item { background: #ffffff; border: 1px solid #dadce0; border-radius: 8px; overflow: hidden; cursor: pointer; transition: 0.15s; }
+        .form-grid-item:hover { border-color: #673ab7; box-shadow: 0 1px 3px 1px rgba(60,64,67,0.15); }
+        .item-thumbnail { height: 120px; background-color: #f1f3f4; display: flex; align-items: center; justify-content: center; }
+        .item-thumbnail svg { width: 48px; height: 48px; fill: #673ab7; }
+        .item-info { padding: 12px; border-top: 1px solid #dadce0; }
+        .item-title-text { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .discord-integration-card { background-color: #5865F2; color: #ffffff; border-radius: 8px; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .dc-btn { background-color: #ffffff; color: #5865F2; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; text-decoration: none; font-size: 14px; }
+        .question-text { font-size: 16px; font-weight: 400; color: #202124; margin-bottom: 12px; }
+        .question-img { max-width: 100%; max-height: 350px; border-radius: 6px; margin-bottom: 16px; display: block; object-fit: contain; background: #fafafa; border: 1px solid #f0f0f0; }
+        .text-field-container { position: relative; width: 100%; max-width: 360px; margin-top: 12px; }
+        .input-underline-field { width: 100%; border: none; border-bottom: 1px solid #747775; padding: 6px 0; font-size: 14px; outline: none; background: transparent; }
+        .input-focus-line { position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background-color: #673ab7; transition: 0.2s ease, left 0.2s ease; }
+        .input-underline-field:focus ~ .input-focus-line { width: 100%; left: 0; }
+        .radio-option-row { display: flex; align-items: center; margin: 14px 0; cursor: pointer; font-size: 14px; }
+        .radio-option-row input[type="radio"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid #5f6368; border-radius: 50%; outline: none; margin-right: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .radio-option-row input[type="radio"]:checked { border-color: #673ab7; }
+        .radio-option-row input[type="radio"]:checked::before { content: ""; width: 10px; height: 10px; background-color: #673ab7; border-radius: 50%; display: block; }
+        .submit-form-button { background-color: #673ab7; color: #ffffff; border: none; padding: 10px 24px; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .view-score-btn { background: none; border: 1px solid #dadce0; color: #673ab7; padding: 8px 16px; border-radius: 4px; font-weight: 500; cursor: pointer; margin-top: 12px; }
+        .view-score-btn:hover { background: #f8f9fa; }
+        .feedback-label { font-size: 13px; font-weight: 500; margin-top: 12px; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="nav-brand" onclick="location.reload()">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            <div class="nav-text">ฟอร์ม</div>
+        </div>
+        <button class="admin-entry-btn" onclick="location.href='admin.html'">🔑 แผงผู้ดูแลระบบ</button>
+    </div>
+
+    <div class="container">
+        <div id="hub-view">
+            <div class="discord-integration-card" id="dc-card-box">
+                <div>
+                    <div style="font-size:18px; font-weight:500;">📢 กลุ่ม Discord ของเรา</div>
+                    <div style="font-size:13px; opacity:0.9;">เข้ากลุ่มเพื่อตรวจเช็ครายชื่อและรับยศผลการสอบภารกิจ</div>
+                </div>
+                <a id="dc-join-anchor" class="dc-btn" href="#" target="_blank">เข้าร่วมกลุ่ม</a>
+            </div>
+            <div class="section-heading">ฟอร์มข้อสอบที่เปิดระบบ</div>
+            <div id="forms-grid-container" class="forms-list-grid"></div>
+        </div>
+
+        <div id="exam-view" class="hidden">
+            <div class="g-card header-accent">
+                <h1 class="form-title" id="sheet-title">ฟอร์มไม่มีชื่อ</h1>
+                <div class="form-desc" id="sheet-desc">คำอธิบายแบบฟอร์ม</div>
+            </div>
+            <form id="actual-exam-form" onsubmit="submitStudentAnswers(event)">
+                <div class="g-card">
+                    <div class="question-text">ชื่อ - นามสกุล ของผู้เข้าสอบ <span style="color:#d93025;">*</span></div>
+                    <div class="text-field-container">
+                        <input type="text" id="student-name-input" class="input-underline-field" required placeholder="คำตอบของคุณ">
+                        <span class="input-focus-line"></span>
+                    </div>
+                </div>
+                <div id="questions-layout-box"></div>
+                <button type="submit" class="submit-form-button">ส่ง</button>
+            </form>
+        </div>
+
+        <div id="success-view" class="hidden">
+            <div class="g-card header-accent">
+                <h1 class="form-title" id="success-form-title">ฟอร์มไม่มีชื่อ</h1>
+                <div class="form-desc" style="margin-top:16px;">ระบบได้บันทึกคำตอบของคุณไว้เรียบร้อยแล้ว</div>
+                <button class="view-score-btn" onclick="renderScoreSheetView()">ดูคะแนน</button>
+            </div>
+        </div>
+
+        <div id="score-sheet-view" class="hidden">
+            <div class="g-card header-accent">
+                <h1 class="form-title" id="score-form-title">ฟอร์มไม่มีชื่อ</h1>
+                <div class="form-desc" id="score-form-desc">สรุปคะแนนสอบของคุณ</div>
+                <div class="score-badge" id="total-score-badge">คะแนน: 0/0</div>
+            </div>
+            <div id="score-cards-container"></div>
+            <button class="view-score-btn" style="margin-bottom:40px;" onclick="location.reload()">กลับหน้าหลัก</button>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('g_quiz_db')) || {};
+        let activeKey = null;
+        let lastSubmission = null;
+
+        function initHub() {
+            const dcLink = localStorage.getItem('g_quiz_dc');
+            if(dcLink) { document.getElementById('dc-join-anchor').href = dcLink; }
+            
+            const container = document.getElementById('forms-grid-container');
+            container.innerHTML = "";
+            
+            Object.keys(db).forEach(key => {
+                const f = db[key];
+                const subs = JSON.parse(localStorage.getItem(`subs_${key}`)) || [];
+                if(subs.length >= parseInt(f.quota)) return;
+
+                container.innerHTML += `
+                    <div class="form-grid-item" onclick="startExam('${key}')">
+                        <div class="item-thumbnail">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                        </div>
+                        <div class="item-info">
+                            <div class="item-title-text">${f.title}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function startExam(key) {
+            activeKey = key;
+            const f = db[key];
+            document.getElementById('hub-view').classList.add('hidden');
+            document.getElementById('exam-view').classList.remove('hidden');
+            document.getElementById('sheet-title').innerText = f.title;
+            document.getElementById('sheet-desc').innerText = f.desc;
+
+            const box = document.getElementById('questions-layout-box');
+            box.innerHTML = "";
+            f.questions.forEach((q, qIdx) => {
+                let imgHtml = q.image ? `<img src="${q.image}" class="question-img" alt="โจทย์ข้อประกอบ">` : "";
+                let opts = "";
+                q.options.forEach(o => {
+                    opts += `
+                        <label class="radio-option-row">
+                            <input type="radio" name="q_${qIdx}" value="${o.trim()}" required>
+                            <span>${o}</span>
+                        </label>
+                    `;
+                });
+                box.innerHTML += `
+                    <div class="g-card">
+                        <div class="question-text">${q.text} <span style="color:#5f6368; font-size:12px;">(${q.points} คะแนน)</span></div>
+                        ${imgHtml}
+                        ${opts}
+                    </div>
+                `;
+            });
+        }
+
+        function submitStudentAnswers(e) {
+            e.preventDefault();
+            const f = db[activeKey];
+            const sName = document.getElementById('student-name-input').value;
+            let totalPoints = 0;
+            let earnedPoints = 0;
+            const answers = [];
+
+            f.questions.forEach((q, qIdx) => {
+                const checkedRadio = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+                const chosen = checkedRadio ? checkedRadio.value.trim() : "";
+                const correctAns = q.correct ? q.correct.trim() : "";
+                
+                const isCorrect = (chosen === correctAns);
+                totalPoints += parseInt(q.points);
+                if(isCorrect) earnedPoints += parseInt(q.points);
+
+                answers.push({ 
+                    questionText: q.text, 
+                    questionImg: q.image || null,
+                    chosen: chosen, 
+                    correct: correctAns, 
+                    points: q.points, 
+                    isCorrect: isCorrect 
+                });
+            });
+
+            lastSubmission = { studentName: sName, score: `${earnedPoints}/${totalPoints}`, answers: answers, formTitle: f.title, formDesc: f.desc };
+
+            const allSubs = JSON.parse(localStorage.getItem(`subs_${activeKey}`)) || [];
+            allSubs.push(lastSubmission);
+            localStorage.setItem(`subs_${activeKey}`, JSON.stringify(allSubs));
+
+            document.getElementById('exam-view').classList.add('hidden');
+            document.getElementById('success-view').classList.remove('hidden');
+            document.getElementById('success-form-title').innerText = f.title;
+        }
+
+        function renderScoreSheetView() {
+            document.getElementById('success-view').classList.add('hidden');
+            document.getElementById('score-sheet-view').classList.remove('hidden');
+            document.getElementById('score-form-title').innerText = lastSubmission.formTitle;
+            document.getElementById('score-form-desc').innerText = `คุณ: ${lastSubmission.studentName}`;
+            document.getElementById('total-score-badge').innerText = `คะแนนรวม: ${lastSubmission.score}`;
+
+            const container = document.getElementById('score-cards-container');
+            container.innerHTML = "";
+
+            lastSubmission.answers.forEach(a => {
+                const cardClass = a.isCorrect ? 'correct-card' : 'wrong-card';
+                const icon = a.isCorrect ? '<span style="color:#2ecc71;">✓ ถูกต้อง</span>' : '<span style="color:#ea4335;">✕ ผิด</span>';
+                let imgHtml = a.questionImg ? `<img src="${a.questionImg}" class="question-img" alt="ภาพรีวิว">` : "";
+                
+                container.innerHTML += `
+                    <div class="g-card ${cardClass}">
+                        <div class="question-text" style="font-weight:500;">${a.questionText}</div>
+                        ${imgHtml}
+                        <div style="font-size:14px; margin-top:8px;">คำตอบของคุณ: <b>${a.chosen}</b></div>
+                        <div style="font-size:14px; margin-top:4px; color:#5f6368;">คำตอบที่ถูกต้อง: <b>${a.correct}</b></div>
+                        <span class="feedback-label">${icon} (${a.isCorrect ? a.points : 0}/${a.points} คะแนน)</span>
+                    </div>
+                `;
+            });
+        }
+
+        window.onload = initHub;
+    </script>
+</body>
+</html>
