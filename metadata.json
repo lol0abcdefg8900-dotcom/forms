@@ -1,0 +1,8 @@
+{
+  "name": "Discord Music Bot Dashboard",
+  "description": "A comprehensive full-stack Discord music bot with a real-time web dashboard, interactive controls, synchronized scrolling lyrics, playlists, listening statistics, and an AI DJ music recommendation engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
